@@ -1,0 +1,249 @@
+.hero-section {
+  min-height: 100vh;
+  position: relative;
+  background: url('https://images.pexels.com/photos/1813272/pexels-photo-1813272.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover no-repeat;
+  background-color: #1a1a2e;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  z-index: 1;
+
+  .hero-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+  }
+}
+
+#barbers {
+  scroll-margin-top: 80px;
+}
+
+/* ---------- Barbers Section ---------- */
+.barbers-section {
+  background: url('http://127.0.0.1:8000/images/barber_shop.jpg') center/cover no-repeat fixed;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.barber-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.barber-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #3b2f2f;
+  max-width: 300px;
+  margin: 0 auto;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+
+    .barber-card-hover {
+      opacity: 1;
+    }
+  }
+}
+
+.barber-card-img-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #4a3c3c;
+}
+
+.barber-card-img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.barber-card-placeholder {
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  color: #8a7a6a;
+  background: #4a3c3c;
+}
+
+.barber-card-hover {
+  position: absolute;
+  inset: 0;
+  background: rgba(59, 47, 47, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: #c9a84c;
+
+  i {
+    font-size: 2.5rem;
+  }
+
+  span {
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+  }
+}
+
+.barber-card-body {
+  padding: 1.25rem;
+  text-align: center;
+
+  h5 {
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .barber-spec {
+    color: #c9a84c;
+    font-weight: 500;
+  }
+}
+
+.text-gold {
+  color: #c9a84c !important;
+}
+
+/* ---------- SOS Strip ---------- */
+.sos-strip {
+  background: #dc3545;
+  padding: 1rem 0;
+
+  .sos-icon {
+    font-size: 1.75rem;
+    color: #fff;
+    animation: pulse-sos 1.5s ease-in-out infinite;
+  }
+}
+
+.btn-sos {
+  background: #fff;
+  color: #dc3545;
+  font-weight: 700;
+  border: none;
+  border-radius: 50px;
+  padding: 0.6rem 1.75rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #1a1a2e;
+    color: #fff;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pulse-sos {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.15); }
+}
+
+/* ---------- SOS Modal ---------- */
+.sos-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sos-modal-content {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.sos-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  background: #dc3545;
+  color: #fff;
+  border-radius: 16px 16px 0 0;
+
+  h4 {
+    font-weight: 700;
+  }
+}
+
+.sos-modal-body {
+  padding: 1.5rem;
+}
+
+.sos-slot-card {
+  padding: 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #c9a84c;
+    background: #fefaf0;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.sos-barber-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e9ecef;
+}
+
+.sos-barber-photo-sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e9ecef;
+}
+
+.selected-slot-summary {
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border-left: 4px solid #c9a84c;
+}
+
+.bg-gold {
+  background-color: #c9a84c !important;
+}

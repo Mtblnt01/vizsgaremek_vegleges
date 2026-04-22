@@ -1,0 +1,266 @@
+<div class="barber-dashboard py-5">
+  <div class="container" style="padding-top: 80px;">
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-dark" role="status"></div>
+      <p class="mt-2 text-muted">Betöltés...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && errorMessage" class="text-center py-5">
+      <i class="bi bi-exclamation-triangle display-1 text-warning"></i>
+      <p class="mt-3 text-muted">{{ errorMessage }}</p>
+      <a routerLink="/" class="btn btn-dark">Vissza a főoldalra</a>
+    </div>
+
+    <!-- Dashboard -->
+    <div *ngIf="!loading && barber">
+
+      <!-- Header -->
+      <div class="dashboard-header mb-4">
+        <div class="d-flex align-items-center">
+          <div class="me-3">
+            <img *ngIf="barber.photo_url" [src]="barber.photo_url" [alt]="barber.name"
+              class="rounded-circle barber-photo" width="70" height="70" />
+            <i *ngIf="!barber.photo_url" class="bi bi-person-circle display-3 text-muted"></i>
+          </div>
+          <div>
+            <h2 class="fw-bold mb-0">{{ barber.name }}</h2>
+            <span class="badge badge-spec" *ngIf="barber.specialization">
+              <i class="bi bi-star-fill me-1"></i>{{ barber.specialization }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success message -->
+      <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'bookings'" (click)="activeTab = 'bookings'" style="cursor:pointer">
+            <i class="bi bi-calendar-check me-1"></i>Foglalások
+            <span class="badge bg-dark ms-1">{{ upcomingBookings.length }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'breaks'" (click)="activeTab = 'breaks'" style="cursor:pointer">
+            <i class="bi bi-clock-history me-1"></i>Szünetek
+            <span class="badge bg-dark ms-1">{{ breaks.length }}</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- ============ BOOKINGS TAB ============ -->
+      <div *ngIf="activeTab === 'bookings'">
+
+        <!-- Upcoming -->
+        <h5 class="mb-3"><i class="bi bi-calendar-event me-2"></i>Közelgő foglalások</h5>
+
+        <div *ngIf="upcomingBookings.length === 0" class="text-center py-4 empty-state">
+          <i class="bi bi-calendar-x display-4 text-muted"></i>
+          <p class="mt-2 text-muted">Nincs közelgő foglalásod.</p>
+        </div>
+
+        <div class="table-responsive" *ngIf="upcomingBookings.length > 0">
+          <table class="table table-hover align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Ügyfél</th>
+                <th>Telefon</th>
+                <th>Időpont</th>
+                <th>Időtartam</th>
+                <th>Státusz</th>
+                <th>Megjegyzés</th>
+                <th class="text-end">Műveletek</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let booking of upcomingBookings">
+                <td>
+                  <strong>{{ booking.customer_name }}</strong>
+                  <br><small class="text-muted">{{ booking.customer_email }}</small>
+                </td>
+                <td>{{ booking.customer_phone }}</td>
+                <td>{{ booking.start_at | date:'yyyy.MM.dd HH:mm' }}</td>
+                <td>{{ booking.duration_min }} perc</td>
+                <td>
+                  <!-- Normal display -->
+                  <span *ngIf="editingBookingId !== booking.id" class="badge" [ngClass]="getStatusBadgeClass(booking.status)">
+                    {{ getStatusLabel(booking.status) }}
+                  </span>
+                  <!-- Edit mode -->
+                  <div *ngIf="editingBookingId === booking.id" class="d-flex align-items-center gap-1">
+                    <select class="form-select form-select-sm" [(ngModel)]="editStatus" style="width:140px">
+                      <option value="pending">Függőben</option>
+                      <option value="confirmed">Megerősített</option>
+                      <option value="completed">Teljesített</option>
+                      <option value="cancelled">Lemondott</option>
+                    </select>
+                    <button class="btn btn-sm btn-success" (click)="saveBookingStatus(booking)" title="Mentés">
+                      <i class="bi bi-check-lg"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="cancelEditBooking()" title="Mégse">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                </td>
+                <td>{{ booking.note || '-' }}</td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-dark" (click)="startEditBooking(booking)"
+                      *ngIf="editingBookingId !== booking.id && booking.status !== 'cancelled'" title="Státusz módosítás">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" (click)="cancelBooking(booking.id)"
+                      *ngIf="booking.status !== 'cancelled'" title="Lemondás">
+                      <i class="bi bi-x-circle"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Past bookings -->
+        <h5 class="mt-5 mb-3"><i class="bi bi-clock-history me-2"></i>Korábbi foglalások</h5>
+
+        <div *ngIf="pastBookings.length === 0" class="text-center py-4 empty-state">
+          <i class="bi bi-archive display-4 text-muted"></i>
+          <p class="mt-2 text-muted">Nincs korábbi foglalás.</p>
+        </div>
+
+        <div class="table-responsive" *ngIf="pastBookings.length > 0">
+          <table class="table table-hover align-middle table-past">
+            <thead>
+              <tr>
+                <th>Ügyfél</th>
+                <th>Időpont</th>
+                <th>Időtartam</th>
+                <th>Státusz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let booking of pastBookings">
+                <td>{{ booking.customer_name }}</td>
+                <td>{{ booking.start_at | date:'yyyy.MM.dd HH:mm' }}</td>
+                <td>{{ booking.duration_min }} perc</td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(booking.status)">
+                    {{ getStatusLabel(booking.status) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ BREAKS TAB ============ -->
+      <div *ngIf="activeTab === 'breaks'">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-clock me-2"></i>Szünetek kezelése</h5>
+          <button class="btn btn-dark btn-sm" (click)="openBreakForm()" *ngIf="!showBreakForm">
+            <i class="bi bi-plus-lg me-1"></i>Új szünet
+          </button>
+        </div>
+
+        <!-- Break form -->
+        <div *ngIf="showBreakForm" class="card mb-4 break-form-card">
+          <div class="card-body">
+            <h6 class="card-title mb-3">
+              <i class="bi bi-pencil-square me-1"></i>
+              {{ editingBreakId ? 'Szünet szerkesztése' : 'Új szünet hozzáadása' }}
+            </h6>
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label class="form-label">Megnevezés</label>
+                <input type="text" class="form-control" [(ngModel)]="breakForm.title" placeholder="pl. Ebédszünet, Betegség, Szabadság...">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Kezdés</label>
+                <input type="datetime-local" class="form-control" [(ngModel)]="breakForm.start_at">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Befejezés</label>
+                <input type="datetime-local" class="form-control" [(ngModel)]="breakForm.end_at">
+              </div>
+              <div class="col-md-12">
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" id="recurring" [(ngModel)]="breakForm.recurring">
+                  <label class="form-check-label" for="recurring">
+                    Ismétlődő (minden nap ugyanabban az időben)
+                  </label>
+                </div>
+                <small class="text-muted">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Ismétlődő szünetnél csak az időpont számít (pl. 12:00–12:30 minden nap). Egyedi szünetnél a teljes dátum + idő számít (pl. betegség: 2026.03.25 egész nap).
+                </small>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-dark me-2" (click)="saveBreak()" [disabled]="!breakForm.title || !breakForm.start_at || !breakForm.end_at">
+                  <i class="bi bi-check-lg me-1"></i>{{ editingBreakId ? 'Mentés' : 'Hozzáadás' }}
+                </button>
+                <button class="btn btn-outline-secondary" (click)="cancelBreakForm()">
+                  Mégse
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Break list -->
+        <div *ngIf="breaks.length === 0 && !showBreakForm" class="text-center py-4 empty-state">
+          <i class="bi bi-clock display-4 text-muted"></i>
+          <p class="mt-2 text-muted">Nincs beállított szünet.</p>
+        </div>
+
+        <div *ngIf="breaks.length > 0" class="row g-3">
+          <div class="col-md-6 col-lg-4" *ngFor="let brk of breaks">
+            <div class="card break-card h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="card-title mb-1">
+                      <i class="bi" [ngClass]="brk.recurring ? 'bi-arrow-repeat' : 'bi-calendar-event'" class="me-1"></i>
+                      {{ brk.title }}
+                    </h6>
+                    <span class="badge" [ngClass]="brk.recurring ? 'bg-info' : 'bg-warning text-dark'">
+                      {{ brk.recurring ? 'Ismétlődő' : 'Egyedi' }}
+                    </span>
+                  </div>
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-dark" (click)="editBreak(brk)" title="Szerkesztés">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" (click)="deleteBreak(brk.id)" title="Törlés">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <small class="text-muted d-block">
+                    <i class="bi bi-clock me-1"></i>
+                    <span *ngIf="brk.recurring">
+                      Minden nap {{ brk.start_at | date:'HH:mm' }} – {{ brk.end_at | date:'HH:mm' }}
+                    </span>
+                    <span *ngIf="!brk.recurring">
+                      {{ brk.start_at | date:'yyyy.MM.dd HH:mm' }} – {{ brk.end_at | date:'yyyy.MM.dd HH:mm' }}
+                    </span>
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,261 @@
+<div class="booking-page py-5">
+  <div class="container" style="padding-top: 80px;">
+    <!-- Loading -->
+    <div *ngIf="loadingBarber" class="text-center py-5">
+      <div class="spinner-border text-dark" role="status"></div>
+    </div>
+
+    <!-- Barber Header -->
+    <div *ngIf="barber" class="text-center mb-4">
+      <div class="barber-avatar mb-3">
+        <img *ngIf="barber.photo_url" [src]="barber.photo_url" [alt]="barber.name" class="rounded-circle" width="100" height="100" />
+        <i *ngIf="!barber.photo_url" class="bi bi-person-circle display-1 text-muted"></i>
+      </div>
+      <h2 class="fw-bold">Időpontfoglalás</h2>
+      <h5 class="text-muted">{{ barber.name }}</h5>
+      <span class="badge bg-dark" *ngIf="barber.specialization">{{ barber.specialization }}</span>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="row justify-content-center mb-4" *ngIf="barber">
+      <div class="col-md-8">
+        <div class="steps-bar d-flex align-items-center justify-content-center gap-2">
+          <div class="step-item" [class.active]="currentStep >= 1" [class.done]="currentStep > 1" (click)="goToStep(1)">
+            <div class="step-circle"><i class="bi bi-scissors"></i></div>
+            <small>Szolgáltatás</small>
+          </div>
+          <div class="step-line" [class.active]="currentStep > 1"></div>
+          <div class="step-item" [class.active]="currentStep >= 2" [class.done]="currentStep > 2" (click)="goToStep(2)">
+            <div class="step-circle"><i class="bi bi-calendar3"></i></div>
+            <small>Dátum &amp; idő</small>
+          </div>
+          <div class="step-line" [class.active]="currentStep > 2"></div>
+          <div class="step-item" [class.active]="currentStep >= 3">
+            <div class="step-circle"><i class="bi bi-person"></i></div>
+            <small>Adatok</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger text-center">
+      <i class="bi bi-exclamation-triangle me-1"></i>{{ errorMessage }}
+    </div>
+
+    <!-- ==================== STEP 1: Szolgáltatás ==================== -->
+    <div class="row justify-content-center" *ngIf="currentStep === 1 && barber">
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-scissors me-2"></i>Válassz szolgáltatást</h5>
+
+            <div class="service-list">
+              <div *ngFor="let style of hairstyles"
+                class="service-item p-3 mb-2 rounded-3 d-flex justify-content-between align-items-center"
+                [class.selected]="selectedHairstyle === style.id"
+                (click)="selectedHairstyle = style.id; onHairstyleChange()">
+                <div>
+                  <div class="fw-bold">{{ style.name }}</div>
+                  <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ style.duration_min }} perc</small>
+                </div>
+                <div class="service-price">{{ style.price | number:'1.0-0' }} Ft</div>
+              </div>
+            </div>
+
+            <button class="btn btn-dark w-100 py-2 mt-3" [disabled]="!selectedHairstyle" (click)="selectService()">
+              Tovább <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 2: Naptár + Időpont (merged) ==================== -->
+    <div class="row justify-content-center" *ngIf="currentStep === 2 && barber">
+      <div class="col-lg-10 col-xl-9">
+
+        <!-- Selected service chip -->
+        <div class="text-center mb-3">
+          <span class="selected-chip">
+            <i class="bi bi-scissors me-1"></i>{{ getSelectedServiceName() }}
+            <span class="mx-1">•</span>{{ durationMin }} perc
+            <span class="mx-1">•</span><strong>{{ selectedPrice | number:'1.0-0' }} Ft</strong>
+          </span>
+        </div>
+
+        <div class="row g-4">
+          <!-- LEFT: Calendar -->
+          <div class="col-md-7">
+            <div class="cal-card">
+              <!-- Calendar header -->
+              <div class="cal-header">
+                <button class="cal-nav" (click)="prevMonth()">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <span class="cal-title">{{ currentMonthLabel }}</span>
+                <button class="cal-nav" (click)="nextMonth()">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+
+              <!-- Week day names -->
+              <div class="cal-grid">
+                <div class="cal-weekday" *ngFor="let w of weekDays">{{ w }}</div>
+
+                <!-- Days -->
+                <div *ngFor="let day of calendarDays"
+                  class="cal-day"
+                  [class.other-month]="!day.isCurrentMonth"
+                  [class.today]="day.isToday"
+                  [class.past]="day.isPast"
+                  [class.selected]="day.isSelected"
+                  [class.selectable]="day.isCurrentMonth && !day.isPast"
+                  (click)="selectDay(day)">
+                  <span>{{ day.day }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Time Slots -->
+          <div class="col-md-5">
+            <div class="slots-card">
+              <!-- No date selected yet -->
+              <div *ngIf="!selectedDate && !loadingSlots" class="slots-empty">
+                <i class="bi bi-hand-index-thumb"></i>
+                <p>Válassz egy napot a naptárból</p>
+              </div>
+
+              <!-- Loading -->
+              <div *ngIf="loadingSlots" class="slots-empty">
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+                <p>Időpontok betöltése...</p>
+              </div>
+
+              <!-- Date selected, show slots -->
+              <div *ngIf="selectedDate && !loadingSlots">
+                <div class="slots-date-header">
+                  <i class="bi bi-calendar-event me-2"></i>{{ getSelectedDateLabel() }}
+                </div>
+
+                <!-- Legend -->
+                <div class="slots-legend">
+                  <span><i class="legend-indicator available"></i>Szabad</span>
+                  <span><i class="legend-indicator booked"></i>Foglalt</span>
+                  <span><i class="legend-indicator on-break"></i>Szünet</span>
+                </div>
+
+                <!-- Slots list -->
+                <div class="slots-list" *ngIf="timeSlots.length > 0">
+                  <div *ngFor="let slot of timeSlots"
+                    class="slot-item"
+                    [class.available]="slot.status === 'available'"
+                    [class.booked]="slot.status === 'booked'"
+                    [class.on-break]="slot.status === 'break'"
+                    [class.past-slot]="slot.status === 'past'"
+                    [class.selected]="selectedSlot?.time === slot.time"
+                    (click)="selectTimeSlot(slot)">
+                    <span class="slot-time">{{ slot.time }}</span>
+                    <span class="slot-label" *ngIf="slot.status === 'booked'">Foglalt</span>
+                    <span class="slot-label" *ngIf="slot.status === 'break'">Szünet</span>
+                    <span class="slot-label" *ngIf="slot.status === 'past'">Lejárt</span>
+                    <i class="bi bi-check-lg slot-check" *ngIf="selectedSlot?.time === slot.time"></i>
+                  </div>
+                </div>
+
+                <div *ngIf="timeSlots.length === 0" class="slots-empty compact">
+                  <i class="bi bi-emoji-frown"></i>
+                  <p>Nincs elérhető időpont ezen a napon.</p>
+                </div>
+
+                <button class="btn btn-dark w-100 py-2 mt-3" [disabled]="!selectedSlot" (click)="confirmTimeSlot()">
+                  Tovább <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 3: Személyes adatok ==================== -->
+    <div class="row justify-content-center" *ngIf="currentStep === 3 && barber">
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-person me-2"></i>Személyes adatok</h5>
+
+            <!-- Summary -->
+            <div class="booking-summary p-3 rounded-3 mb-4">
+              <div class="row">
+                <div class="col-6">
+                  <small class="text-muted">Szolgáltatás</small>
+                  <div class="fw-bold">{{ getSelectedServiceName() }}</div>
+                </div>
+                <div class="col-6 text-end">
+                  <small class="text-muted">Ár</small>
+                  <div class="fw-bold service-price">{{ selectedPrice | number:'1.0-0' }} Ft</div>
+                </div>
+              </div>
+              <hr class="my-2">
+              <div class="row">
+                <div class="col-6">
+                  <small class="text-muted">Dátum</small>
+                  <div class="fw-bold">{{ getSelectedDateLabel() }}</div>
+                </div>
+                <div class="col-6 text-end">
+                  <small class="text-muted">Időpont</small>
+                  <div class="fw-bold">{{ selectedSlot?.time }} ({{ durationMin }} perc)</div>
+                </div>
+              </div>
+            </div>
+
+            <form (ngSubmit)="onSubmit()">
+              <div class="mb-3">
+                <label for="customerName" class="form-label">Teljes név *</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input type="text" class="form-control" [class.is-invalid]="errors['customer_name']"
+                    id="customerName" [(ngModel)]="customerName" name="customerName" placeholder="Kovács János" required />
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="errors['customer_name']">{{ errors['customer_name'][0] }}</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="customerEmail" class="form-label">E-mail cím *</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" [class.is-invalid]="errors['customer_email']"
+                    id="customerEmail" [(ngModel)]="customerEmail" name="customerEmail" placeholder="pelda@email.hu" required />
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="errors['customer_email']">{{ errors['customer_email'][0] }}</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="customerPhone" class="form-label">Telefonszám *</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" class="form-control" [class.is-invalid]="errors['customer_phone']"
+                    id="customerPhone" [(ngModel)]="customerPhone" name="customerPhone" placeholder="+36 30 123 4567" required />
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="errors['customer_phone']">{{ errors['customer_phone'][0] }}</div>
+              </div>
+
+              <div class="mb-4">
+                <label for="note" class="form-label">Megjegyzés (opcionális)</label>
+                <textarea class="form-control" id="note" [(ngModel)]="note" name="note" rows="2"
+                  placeholder="Pl.: allergia, különleges kérés..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-dark w-100 py-2 btn-book" [disabled]="loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+                <i class="bi bi-check-circle me-1" *ngIf="!loading"></i>
+                Foglalás véglegesítése
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

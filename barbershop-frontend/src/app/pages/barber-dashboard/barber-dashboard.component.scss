@@ -1,0 +1,127 @@
+$gold: #c8a97e;
+$dark: #1a1a2e;
+
+.barber-dashboard {
+  min-height: 80vh;
+}
+
+.dashboard-header {
+  .barber-photo {
+    object-fit: cover;
+    border: 3px solid $gold;
+  }
+
+  .badge-spec {
+    background: $dark;
+    color: $gold;
+    font-weight: 500;
+  }
+}
+
+// Tabs
+.nav-tabs {
+  border-bottom: 2px solid #dee2e6;
+
+  .nav-link {
+    color: #666;
+    font-weight: 500;
+    border: none;
+    padding: 10px 20px;
+    transition: all 0.2s;
+
+    &:hover {
+      color: $dark;
+      border-bottom: 2px solid #ccc;
+    }
+
+    &.active {
+      color: $dark;
+      font-weight: 600;
+      border-bottom: 3px solid $gold;
+      background: transparent;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+    }
+  }
+}
+
+// Tables
+.table {
+  th {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+}
+
+.table-past {
+  opacity: 0.7;
+
+  thead {
+    background: #f5f5f5;
+
+    th {
+      color: #999;
+      font-weight: 500;
+    }
+  }
+}
+
+// Empty state
+.empty-state {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 40px 20px;
+}
+
+// Break cards
+.break-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: $gold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .card-title {
+    font-weight: 600;
+  }
+}
+
+// Break form card
+.break-form-card {
+  border: 2px solid $gold;
+  border-radius: 12px;
+  background: #fefcf9;
+
+  .card-title {
+    color: $dark;
+    font-weight: 600;
+  }
+}
+
+// Button styling
+.btn-dark {
+  background: $dark;
+  border-color: $dark;
+
+  &:hover {
+    background: lighten($dark, 10%);
+  }
+}
+
+// Alert
+.alert-success {
+  border-radius: 8px;
+  border: none;
+  background: #d4edda;
+}

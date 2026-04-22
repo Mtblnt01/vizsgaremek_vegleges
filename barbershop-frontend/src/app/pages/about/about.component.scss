@@ -1,0 +1,9 @@
+.about-page {
+  min-height: 100vh;
+
+  .card {
+    border-radius: 16px;
+    transition: transform 0.2s ease;
+    &:hover { transform: translateY(-5px); }
+  }
+}

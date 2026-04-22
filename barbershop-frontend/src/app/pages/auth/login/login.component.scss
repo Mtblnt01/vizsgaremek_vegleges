@@ -1,0 +1,14 @@
+.auth-brand {
+  color: #c8a97e;
+  font-size: 2.5rem;
+}
+
+.guest-link {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: #777;
+  &:hover { border-color: #c8a97e; color: #c8a97e; }
+}

@@ -1,0 +1,392 @@
+$gold: #c8a97e;
+$dark: #1a1a2e;
+
+.booking-page {
+  min-height: 100vh;
+
+  .barber-avatar img {
+    object-fit: cover;
+    border: 3px solid $gold;
+  }
+
+  .card { border-radius: 16px; }
+
+  .form-control, .form-select {
+    &:focus { box-shadow: none; border-color: $gold; }
+  }
+}
+
+/* ===== Step Progress Bar ===== */
+.steps-bar {
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    opacity: 0.35;
+    transition: opacity 0.25s;
+
+    &.active { opacity: 1; }
+    &.done .step-circle {
+      background: $gold;
+      border-color: $gold;
+      color: #fff;
+    }
+
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #aaa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: #fff;
+      color: #aaa;
+      transition: all 0.25s;
+    }
+
+    &.active .step-circle {
+      background: $dark;
+      border-color: $dark;
+      color: #fff;
+    }
+
+    small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  .step-line {
+    width: 50px;
+    height: 2px;
+    background: #ddd;
+    margin-bottom: 20px;
+    transition: background 0.25s;
+    &.active { background: $gold; }
+  }
+}
+
+/* ===== Service List (Step 1) ===== */
+.service-item {
+  border: 2px solid #eee;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover { border-color: #ccc; background: #fafafa; }
+  &.selected {
+    border-color: $gold;
+    background: rgba($gold, 0.06);
+    box-shadow: 0 0 0 1px $gold;
+  }
+
+  .service-price {
+    font-weight: 700;
+    color: $gold;
+    font-size: 1rem;
+  }
+}
+
+/* ===== Selected info chip ===== */
+.selected-chip {
+  display: inline-block;
+  background: $dark;
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-weight: 500;
+
+  strong { color: $gold; }
+}
+
+/* ========================================
+   CALENDAR CARD (Step 2 - left)
+   ======================================== */
+.cal-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.cal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: $dark;
+}
+
+.cal-nav {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: #555;
+
+  &:hover {
+    background: $dark;
+    color: #fff;
+    border-color: $dark;
+  }
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.cal-weekday {
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: $gold;
+  text-transform: uppercase;
+  padding: 4px 0 8px;
+  letter-spacing: 0.05em;
+}
+
+.cal-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: default;
+  color: #bbb;
+  transition: all 0.15s;
+
+  &.other-month {
+    visibility: hidden;
+  }
+
+  &.past {
+    color: #d5d5d5;
+  }
+
+  &.today span {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: $gold;
+    }
+  }
+
+  &.selectable {
+    color: #333;
+    cursor: pointer;
+
+    &:hover {
+      background: #f5f0eb;
+      color: $dark;
+    }
+  }
+
+  &.selected {
+    background: $dark;
+    color: #fff !important;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba($dark, 0.3);
+  }
+}
+
+/* ========================================
+   TIME SLOTS CARD (Step 2 - right)
+   ======================================== */
+.slots-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.slots-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  gap: 8px;
+
+  i { font-size: 2.5rem; }
+  p { font-size: 0.9rem; margin: 0; }
+
+  &.compact {
+    flex: 0;
+    padding: 24px 0;
+    i { font-size: 1.5rem; }
+  }
+}
+
+.slots-date-header {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: $dark;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.slots-legend {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: #777;
+  }
+}
+
+.legend-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+
+  &.available { background: #4caf50; }
+  &.booked { background: #ef5350; }
+  &.on-break { background: #ff9800; }
+}
+
+.slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+}
+
+.slot-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  transition: all 0.15s;
+  cursor: default;
+  border: 1.5px solid transparent;
+
+  .slot-time {
+    font-weight: 600;
+    min-width: 50px;
+  }
+
+  .slot-label {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .slot-check {
+    margin-left: auto;
+    font-size: 1.1rem;
+    color: #fff;
+  }
+
+  &.available {
+    background: #f1f8e9;
+    color: #33691e;
+    cursor: pointer;
+    border-color: #c5e1a5;
+
+    &:hover {
+      background: #dcedc8;
+      border-color: #aed581;
+    }
+  }
+
+  &.booked {
+    background: #fce4ec;
+    color: #c62828;
+    border-color: #ef9a9a;
+    .slot-label { color: #c62828; }
+  }
+
+  &.on-break {
+    background: #fff3e0;
+    color: #e65100;
+    border-color: #ffcc80;
+    .slot-label { color: #e65100; }
+  }
+
+  &.past-slot {
+    background: #fafafa;
+    color: #bbb;
+    border-color: #eee;
+    .slot-label { color: #bbb; }
+  }
+
+  &.selected {
+    background: $dark !important;
+    color: #fff !important;
+    border-color: $dark !important;
+    box-shadow: 0 3px 12px rgba($dark, 0.25);
+  }
+}
+
+/* ===== Booking Summary (Step 3) ===== */
+.booking-summary {
+  background: #f8f9fa;
+  border: 1px solid #eee;
+}
+
+.service-price {
+  color: $gold;
+  font-weight: 700;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .cal-card, .slots-card {
+    padding: 20px 16px;
+  }
+
+  .slots-list { max-height: 240px; }
+
+  .steps-bar .step-line { width: 28px; }
+
+  .cal-day { height: 36px; font-size: 0.82rem; }
+}

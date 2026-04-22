@@ -1,0 +1,44 @@
+.gallery-item {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 12px;
+
+  img {
+    transition: transform 0.3s ease;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+  }
+
+  &:hover img { transform: scale(1.05); }
+
+  .gallery-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover .gallery-overlay { opacity: 1; }
+}
+
+.lightbox {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    max-height: 80vh;
+    border-radius: 8px;
+  }
+}

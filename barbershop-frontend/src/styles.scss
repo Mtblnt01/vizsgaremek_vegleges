@@ -1,0 +1,110 @@
+/* Bootstrap */
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* === Variables === */
+$gold: #c8a97e;
+$gold-hover: #b8955e;
+$dark-bg: #1a1a2e;
+
+/* === Global === */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+a {
+  color: $gold;
+  text-decoration: none;
+  &:hover { color: $gold-hover; }
+}
+
+/* === Reusable: Auth pages === */
+.auth-page {
+  background: $dark-bg;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+
+  .card {
+    border-radius: 16px;
+    border: 1px solid rgba($gold, 0.15);
+  }
+
+  .input-group-text {
+    background: #f8f9fa;
+    border-right: none;
+    color: #999;
+  }
+
+  .form-control {
+    border-left: none;
+    &:focus { box-shadow: none; border-color: $gold; }
+  }
+
+  .form-label {
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: #555;
+  }
+}
+
+/* === Reusable: Buttons === */
+.btn-gold {
+  background: $gold;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  padding: 12px 35px;
+  font-weight: 600;
+  &:hover {
+    background: $gold-hover;
+    color: #fff;
+  }
+}
+
+.btn-dark {
+  &.btn-rounded {
+    border-radius: 25px;
+    font-weight: 600;
+  }
+  &:hover {
+    background: $gold;
+    border-color: $gold;
+  }
+}
+
+/* === Reusable: Divider === */
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 1.5rem 0;
+  &::before, &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #dee2e6;
+  }
+  span {
+    padding: 0 0.75rem;
+    color: #999;
+    font-size: 0.85rem;
+  }
+}
+
+/* === Reusable: Text === */
+.text-gold { color: $gold !important; }
+
+/* === Scrollbar === */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: $gold; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: $gold-hover; }
+

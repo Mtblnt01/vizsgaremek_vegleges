@@ -1,0 +1,26 @@
+.copyright-page {
+  min-height: 60vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.copyright-content {
+  max-width: 700px;
+
+  p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #444;
+  }
+
+  a {
+    color: #c8a97e;
+    text-decoration: underline;
+    font-weight: 600;
+
+    &:hover {
+      color: #a8844e;
+    }
+  }
+}
